@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaseAI - Intelligent Video Summarization</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Interactive Black/Gray/White Theme */
+            --primary-color: #ffffff;
+            --primary-hover: #f0f0f0;
+            --accent-color: #666666;
+            --accent-hover: #888888;
+            --success-color: #4ade80;
+            --error-color: #ef4444;
+            --warning-color: #fbbf24;
+            
+            /* Monochrome Colors */
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --text-muted: #666666;
+            --text-dark: #000000;
+            
+            /* Background Colors */
+            --bg-primary: #000000;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --bg-card: #0f0f0f;
+            --bg-hover: #222222;
+            --bg-white: #ffffff;
+            --bg-gray: #333333;
+            
+            /* Border Colors */
+            --border-color: #333333;
+            --border-light: #222222;
+            --border-accent: #ffffff;
+            --border-hover: #555555;
+            
+            /* Interactive Shadows */
+            --shadow-sm: 0 1px 3px rgba(255, 255, 255, 0.1);
+            --shadow-md: 0 4px 12px rgba(255, 255, 255, 0.15);
+            --shadow-lg: 0 8px 25px rgba(255, 255, 255, 0.2);
+            --shadow-glow: 0 0 20px rgba(255, 255, 255, 0.3);
+            
+            /* Interactive Gradients */
+            --gradient-primary: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            --gradient-dark: linear-gradient(135deg, #000000 0%, #111111 100%);
+            --gradient-interactive: linear-gradient(135deg, #333333 0%, #555555 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Interactive Background Animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Interactive Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar:hover {
+            background: rgba(0, 0, 0, 0.98);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+        }
+
+
+
+
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-links a:hover::before {
+            left: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            background: transparent;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .hero .description {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Logo Section */
+        .logo-section {
+            margin-bottom: 3rem;
+        }
+
+        .main-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+            transition: all 0.3s ease;
+        }
+
+        .main-logo:hover {
+            transform: scale(1.02);
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .section-header h2 i {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .section-header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Professional Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+            padding: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg-primary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 2rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input-wrapper:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="url"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        input[type="url"]:valid {
+            border-color: var(--success-color);
+        }
+
+        .url-validation {
+            margin-top: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .url-validation.valid {
+            color: #4ade80;
+        }
+
+        .url-validation.invalid {
+            color: #ff6b6b;
+        }
+
+        /* Summary Options */
+        .summary-options {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .summary-options label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .summary-options select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .summary-options select:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-hover);
+        }
+
+        .summary-options select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Query Details */
+        .query-details {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .summary-type-badge {
+            background: var(--primary-color);
+            color: var(--text-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* AI Response Styling */
+        .ai-response {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .ai-response h1, .ai-response h2, .ai-response h3 {
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem 0;
+            font-weight: 600;
+        }
+
+        .ai-response h1 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .ai-response h2 {
+            font-size: 1.25rem;
+        }
+
+        .ai-response h3 {
+            font-size: 1.1rem;
+        }
+
+        .ai-response ul, .ai-response ol {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .ai-response li {
+            margin: 0.5rem 0;
+        }
+
+        .ai-response strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .ai-response em {
+            color: var(--primary-color);
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        /* Code blocks in summary */
+        .ai-response code {
+            background: var(--bg-tertiary);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .ai-response blockquote {
+            border-left: 3px solid var(--primary-color);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .search-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-color);
+            color: var(--bg-white);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .search-btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            transform: scale(1.05);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+            padding: 32px;
+            background: var(--bg-light);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-container {
+            margin: 24px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .step.completed {
+            color: var(--success-color);
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ChatGPT-style Chat Container */
+        .chat-container {
+            background: var(--bg-primary);
+            border-radius: 0;
+            padding: 0;
+        }
+
+        /* User Message (Query) */
+        .user-message {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-white);
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .user-content {
+            flex: 1;
+            color: var(--text-primary);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* AI Response */
+        .ai-message {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+        }
+
+        .ai-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .ai-content {
+            flex: 1;
+            color: var(--text-primary);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* Typing Animation */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            30% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Action Buttons */
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .action-btn {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .action-btn i {
+            font-size: 12px;
+        }
+
+        /* Stats in ChatGPT style */
+        .processing-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-item i {
+            font-size: 12px;
+        }
+
+        /* Enhanced Professional Styling */
+        .user-query {
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        #videoUrlDisplay {
+            color: var(--primary-color);
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        /* Responsive Design for Chat */
+        @media (max-width: 768px) {
+            .user-message, .ai-message {
+                padding: 1rem;
+            }
+            
+            .user-avatar, .ai-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+            
+            .summary-options {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+            
+            .summary-options select {
+                min-width: 100%;
+            }
+            
+            .processing-stats {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            
+            .message-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        .alert {
+            display: none;
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .alert.warning {
+            background: #fffbeb;
+            border: 1px solid #fed7aa;
+            color: #d97706;
+        }
+
+        .alert.success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+        }
+
+        .quick-actions {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--bg-light);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .quick-actions h4 {
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .example-item {
+            padding: 16px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .example-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .example-icon {
+            font-size: 1.5rem;
+        }
+
+        .example-text {
+            flex: 1;
+        }
+
+        .example-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .example-url {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: monospace;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .form-section {
+                padding: 24px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <a href="#" class="logo">
+                    <span>caseAI</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How it Works</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="container">
+                <div class="logo-section">
+                    <div class="main-logo">
+                        <span>caseAI</span>
+                    </div>
+                </div>
+
+        <div class="search-section">
+            <form id="summarizeForm">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input 
+                            type="url" 
+                            id="videoUrl" 
+                            name="url" 
+                            placeholder="Enter video URL to summarize..." 
+                            required
+                            autocomplete="url"
+                        >
+                        <button type="submit" class="search-btn" id="submitBtn">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="url-validation" id="urlValidation"></div>
+                    
+                    <!-- Summary Type Selector -->
+                    <div class="summary-options">
+                        <label for="summaryType">Summary Style:</label>
+                        <select id="summaryType" name="summary_type">
+                            <option value="comprehensive">📋 Comprehensive Analysis</option>
+                            <option value="bullet_points">📝 Bullet Points</option>
+                            <option value="key_insights">💡 Key Insights</option>
+                            <option value="executive">💼 Executive Summary</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h3>🔄 Processing Your Video</h3>
+            <p>⚡ Optimized for speed - usually takes 5-15 seconds!</p>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step" id="step1">
+                        <span>📥</span>
+                        <span>Downloading</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <span>🎵</span>
+                        <span>Transcribing</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <span>🤖</span>
+                        <span>Summarizing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert" id="alert"></div>
+
+        <div class="result" id="result">
+            <!-- ChatGPT-style Chat Container -->
+            <div class="chat-container">
+                <!-- User Message -->
+                <div class="user-message">
+                    <div class="user-avatar">U</div>
+                    <div class="user-content">
+                        <div class="user-query">Summarize this video: <span id="videoUrlDisplay"></span></div>
+                        <div class="query-details">
+                            <span class="summary-type-badge" id="summaryTypeBadge">📋 Comprehensive</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Response -->
+                <div class="ai-message">
+                    <div class="ai-avatar">AI</div>
+                    <div class="ai-content">
+                        <div class="ai-response" id="summaryText"></div>
+                        
+                        <!-- Processing Stats -->
+                        <div class="processing-stats" id="processingStats">
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span id="processingTime">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-file-text"></i>
+                                <span id="transcriptLength">--</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-compress-alt"></i>
+                                <span id="compressionRatio">--</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="message-actions">
+                            <button class="action-btn" onclick="copyToClipboard()">
+                                <i class="fas fa-copy"></i>
+                                Copy
+                            </button>
+                            <button class="action-btn" onclick="downloadSummary()">
+                                <i class="fas fa-download"></i>
+                                Download
+                            </button>
+                            <button class="action-btn" onclick="shareSummary()">
+                                <i class="fas fa-share"></i>
+                                Share
+                            </button>
+                            <button class="action-btn" onclick="regenerateSummary()">
+                                <i class="fas fa-redo"></i>
+                                Regenerate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-actions">
+                <button class="action-btn" onclick="copyToClipboard()">
+                    📋 Copy Summary
+                </button>
+                <button class="action-btn" onclick="shareResult()">
+                    🔗 Share
+                </button>
+                <button class="action-btn" onclick="downloadSummary()">
+                    💾 Download
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="transcriptChars">-</div>
+                    <div class="stat-label">Characters Transcribed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="processingTime">-</div>
+                    <div class="stat-label">Processing Time</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="summaryWords">-</div>
+                    <div class="stat-label">Summary Words</div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        const form = document.getElementById('summarizeForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const alert = document.getElementById('alert');
+        const submitBtn = document.getElementById('submitBtn');
+        const urlInput = document.getElementById('videoUrl');
+        const urlValidation = document.getElementById('urlValidation');
+        const summaryTypeSelect = document.getElementById('summaryType');
+        
+        let currentSummary = '';
+        let currentVideoUrl = '';
+        let currentSummaryType = 'comprehensive';
+
+        // URL validation
+        urlInput.addEventListener('input', validateUrl);
+        urlInput.addEventListener('paste', (e) => {
+            setTimeout(validateUrl, 100);
+        });
+
+        function validateUrl() {
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                urlValidation.className = 'url-validation';
+                return;
+            }
+            
+            const isValid = isValidVideoUrl(url);
+            
+            if (isValid) {
+                urlValidation.textContent = '✅ Valid video URL detected';
+                urlValidation.className = 'url-validation valid';
+            } else {
+                urlValidation.textContent = '⚠️ Please enter a valid YouTube, Vimeo, or direct video URL';
+                urlValidation.className = 'url-validation invalid';
+            }
+        }
+
+        function isValidVideoUrl(url) {
+            const patterns = [
+                /youtube\.com\/watch\?v=/,
+                /youtu\.be\//,
+                /vimeo\.com\//,
+                /\.(mp4|avi|mov|wmv|flv|webm)$/i
+            ];
+            return patterns.some(pattern => pattern.test(url));
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = urlInput.value.trim();
+            const summaryType = summaryTypeSelect.value;
+            
+            if (!url) {
+                showAlert('Please enter a video URL', 'error');
+                return;
+            }
+            
+            if (!isValidVideoUrl(url)) {
+                showAlert('Please enter a valid video URL (YouTube, Vimeo, or direct video link)', 'error');
+                return;
+            }
+
+            currentVideoUrl = url;
+            currentSummaryType = summaryType;
+            hideAll();
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_BASE}/summarize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        url: url,
+                        summary_type: summaryType,
+                        max_summary_length: 1024
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to summarize video');
+                }
+
+                showResult(data);
+                showAlert('Video summarized successfully! 🎉', 'success');
+                
+            } catch (err) {
+                console.error('Error:', err);
+                showAlert(err.message || 'An error occurred while processing the video', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function showLoading() {
+            loading.style.display = 'block';
+            submitBtn.disabled = true;
+            
+            // Animate progress steps
+            animateProgress();
+        }
+
+        function hideLoading() {
+            loading.style.display = 'none';
+            submitBtn.disabled = false;
+            resetProgress();
+        }
+
+        function animateProgress() {
+            const steps = ['step1', 'step2', 'step3'];
+            const progressFill = document.getElementById('progressFill');
+            let currentStep = 0;
+            
+            const interval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    // Mark current step as active
+                    document.getElementById(steps[currentStep]).classList.add('active');
+                    
+                    // Update progress bar
+                    const progress = ((currentStep + 1) / steps.length) * 100;
+                    progressFill.style.width = `${progress}%`;
+                    
+                    // Mark previous steps as completed
+                    if (currentStep > 0) {
+                        document.getElementById(steps[currentStep - 1]).classList.remove('active');
+                        document.getElementById(steps[currentStep - 1]).classList.add('completed');
+                    }
+                    
+                    currentStep++;
+                } else {
+                    clearInterval(interval);
+                    // Mark last step as completed
+                    document.getElementById(steps[steps.length - 1]).classList.remove('active');
+                    document.getElementById(steps[steps.length - 1]).classList.add('completed');
+                }
+            }, 2000);
+        }
+
+        function resetProgress() {
+            const steps = ['step1', 'step2', 'step3'];
+            const progressFill = document.getElementById('progressFill');
+            
+            steps.forEach(stepId => {
+                const step = document.getElementById(stepId);
+                step.classList.remove('active', 'completed');
+            });
+            
+            progressFill.style.width = '0%';
+        }
+
+        function showResult(data) {
+            hideAll();
+            
+            currentSummary = data.summary;
+            
+            // Update chat-style display
+            document.getElementById('videoUrlDisplay').textContent = currentVideoUrl;
+            document.getElementById('summaryText').innerHTML = formatSummaryText(data.summary);
+            
+            // Update summary type badge
+            const summaryTypeBadge = document.getElementById('summaryTypeBadge');
+            const typeLabels = {
+                'comprehensive': '📋 Comprehensive',
+                'bullet_points': '📝 Bullet Points',
+                'key_insights': '💡 Key Insights',
+                'executive': '💼 Executive'
+            };
+            summaryTypeBadge.textContent = typeLabels[currentSummaryType] || '📋 Comprehensive';
+            
+            // Update processing stats
+            document.getElementById('processingTime').textContent = `${data.processing_time.toFixed(1)}s`;
+            document.getElementById('transcriptLength').textContent = `${data.transcript_length} chars`;
+            
+            const compressionRatio = ((data.transcript_length - data.summary.length) / data.transcript_length * 100).toFixed(1);
+            document.getElementById('compressionRatio').textContent = `${compressionRatio}% compressed`;
+            
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function formatSummaryText(text) {
+            // Enhanced text formatting for better readability
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+                .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+                .replace(/^(#{1,3})\s+(.+)$/gm, (match, hashes, content) => {
+                    const level = hashes.length;
+                    return `<h${level}>${content}</h${level}>`;
+                }) // Headers
+                .replace(/^[•·-]\s+(.+)$/gm, '<li>$1</li>') // List items
+                .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>') // Wrap lists
+                .replace(/\n\n/g, '</p><p>') // Paragraphs
+                .replace(/^(?!<[uh])/gm, '<p>') // Start paragraphs
+                .replace(/(?<!>)$/gm, '</p>'); // End paragraphs
+        }
+
+        function showAlert(message, type = 'error') {
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            alert.style.display = 'flex';
+            
+            // Auto-hide success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function hideAll() {
+            result.style.display = 'none';
+            alert.style.display = 'none';
+        }
+
+        function fillUrl(url) {
+            urlInput.value = url;
+            validateUrl();
+            urlInput.focus();
+        }
+
+        // Action button functions
+        function copyToClipboard() {
+            if (!currentSummary) return;
+            
+            navigator.clipboard.writeText(currentSummary).then(() => {
+                showAlert('Summary copied to clipboard! 📋', 'success');
+                
+                // Visual feedback
+                const btn = event.target.closest('.action-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            }).catch(() => {
+                showAlert('Failed to copy to clipboard', 'error');
+            });
+        }
+        
+        function shareResult() {
+            if (!currentSummary) return;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Video Summary from CaseAI',
+                    text: currentSummary,
+                    url: window.location.href
+                });
+            } else {
+                copyToClipboard();
+                showAlert('Summary copied for sharing! 🔗', 'success');
+            }
+        }
+        
+        function downloadSummary() {
+            if (!currentSummary) return;
+            
+            const content = `Video Summary\n${'='.repeat(50)}\n\nVideo URL: ${currentVideoUrl}\nGenerated: ${new Date().toLocaleString()}\n\nSummary:\n${currentSummary}`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `video-summary-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showAlert('Summary downloaded! 📥', 'success');
+        }
+        
+        function regenerateSummary() {
+            if (!currentVideoUrl) return;
+            
+            // Trigger form submission with current URL
+            urlInput.value = currentVideoUrl;
+            form.dispatchEvent(new Event('submit'));
+        }
+
+        // Check API health on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const health = await response.json();
+                
+                if (!health.whisper_loaded) {
+                    showAlert('⚠️ Whisper model not loaded. Transcription may fail.', 'warning');
+                }
+                
+                if (!health.sarvam_configured) {
+                    showAlert('⚠️ Sarvam API key not configured. Summarization may fail.', 'warning');
+                }
+                
+                if (health.whisper_loaded && health.sarvam_configured) {
+                    showAlert('✅ System ready! You can start summarizing videos.', 'success');
+                }
+            } catch (err) {
+                showAlert('⚠️ Cannot connect to API server. Make sure the backend is running on port 8000.', 'error');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'Enter':
+                        if (document.activeElement === urlInput) {
+                            e.preventDefault();
+                            form.dispatchEvent(new Event('submit'));
+                        }
+                        break;
+                    case 'c':
+                        if (currentSummary && !urlInput.matches(':focus')) {
+                            e.preventDefault();
+                            copyToClipboard();
+                        }
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
